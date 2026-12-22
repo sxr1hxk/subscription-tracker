@@ -2,7 +2,7 @@
 
 A web app that shows what your subscriptions cost, when they renew and which ones you could drop. It helps people who lose track of free trials and automatic payments.
 
-**Live app:** https://subscription-tracker-mern.vercel.app
+**Live app:** https://sage-subscription-tracker.vercel.app
 
 ![Dashboard](docs/dashboard.jpg)
 
