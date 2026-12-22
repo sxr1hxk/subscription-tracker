@@ -69,6 +69,23 @@ test('creates, updates and deletes a subscription', async () => {
   assert.equal((await request('DELETE', path, { visitorId })).status, 404);
 });
 
+test('rejects a 101st subscription for a visitor', async () => {
+  const visitorId = await newVisitor();
+  for (let i = 0; i < 94; i++) {
+    const created = await request('POST', '/subscriptions', {
+      visitorId,
+      body: { ...valid, name: `Sub ${i}` },
+    });
+    assert.equal(created.status, 201);
+  }
+  const rejected = await request('POST', '/subscriptions', {
+    visitorId,
+    body: valid,
+  });
+  assert.equal(rejected.status, 400);
+  assert.equal(rejected.data.message, 'You can have at most 100 subscriptions');
+});
+
 test('returns a message for each invalid field', async () => {
   const visitorId = await newVisitor();
   const { status, data } = await request('POST', '/subscriptions', {

@@ -44,6 +44,8 @@ router.get('/', async (req, res) => {
 });
 
 router.post('/', async (req, res) => {
+  const count = await Subscription.countDocuments({ visitorId: req.visitorId });
+  if (count >= 100) throw new HttpError(400, 'You can have at most 100 subscriptions');
   const subscription = await Subscription.create({
     ...pickFields(req.body),
     visitorId: req.visitorId,
