@@ -5,8 +5,19 @@ import SubscriptionRow from './SubscriptionRow.jsx';
 export default function SubscriptionList({ subscriptions, onEdit, onChange, onDelete }) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
+  const [sort, setSort] = useState('renewal');
 
-  const visible = subscriptions.filter(
+  const sortable = [...subscriptions].sort((a, b) => {
+    if (a.isCancelled === b.isCancelled) {
+      if (sort === 'renewal') return a.daysLeft - b.daysLeft;
+      if (sort === 'price') return b.yearlyCost - a.yearlyCost;
+      if (sort === 'name') return a.name.localeCompare(b.name);
+      return 0;
+    }
+    return a.isCancelled ? 1 : -1;
+  });
+
+  const visible = sortable.filter(
     (item) =>
       item.name.toLowerCase().includes(search.trim().toLowerCase()) &&
       (!category || item.category === category),
@@ -32,6 +43,15 @@ export default function SubscriptionList({ subscriptions, onEdit, onChange, onDe
           {CATEGORIES.map((option) => (
             <option key={option}>{option}</option>
           ))}
+        </select>
+        <select
+          aria-label="Sort by"
+          value={sort}
+          onChange={(event) => setSort(event.target.value)}
+        >
+          <option value="renewal">Renewal date</option>
+          <option value="price">Price (high to low)</option>
+          <option value="name">Name</option>
         </select>
       </div>
 
